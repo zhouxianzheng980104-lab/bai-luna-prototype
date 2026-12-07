@@ -30,7 +30,7 @@
   .titlebar { display: flex; align-items: center; gap: 11px; padding: 0 12px 0 20px; border-bottom: 1px solid #303030; }
   .titlebar strong { letter-spacing: .04em; }
   .titlebar .icon-button { margin-left: auto; }
-  .workspace { display: grid; grid-template-columns: 54px clamp(174px, 18vw, 262px) minmax(0, 1fr); min-height: 0; }
+  .workspace { --history-width: 240px; display: grid; grid-template-columns: 54px var(--history-width) minmax(0, 1fr); min-height: 0; }
   .workspace.history-closed { grid-template-columns: 54px minmax(0, 1fr); }
   .rail { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 0; }
   .rail, .history { background: var(--sidebar); border-right: 1px solid #363636; }
@@ -43,26 +43,46 @@
   .avatar { position: relative; margin-top: auto; width: 37px; height: 37px; border: 1px solid #536778; border-radius: 50%; background: #344450; color: var(--accent); font-weight: 700; }
   .avatar:hover, .avatar[aria-expanded="true"] { background: #405565; border-color: var(--accent); }
   .gear { position: absolute; right: -4px; bottom: -3px; display: grid; place-items: center; width: 17px; height: 17px; border: 2px solid var(--sidebar); border-radius: 50%; background: #526b7c; color: #fff; font: 11px/1 "Segoe UI Symbol", sans-serif; }
-  .history { overflow: auto; }
-  .history h2, .chat h2 { margin: 0; padding: 14px 17px; border-bottom: 1px solid #343434; font-size: 16px; font-weight: 650; }
-  .history-content { padding: 12px 10px; }
-  .history-new { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 38px; padding: 7px 10px; border: 1px solid #454e56; border-radius: 8px; background: #2e353b; color: #c4e3fa; text-align: left; }
-  .history-new:hover { background: #3a4650; }
-  .history-group { margin-top: 17px; }
-  .history-group h3 { margin: 0 0 5px; padding-left: 10px; color: #b0b0b0; font-size: 13px; font-weight: 500; }
+  .history { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; }
+  .history-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid #363636; padding: 0 10px 0 15px; }
+  .history h2, .chat h2 { margin: 0; font-size: 15px; font-weight: 650; }
+  .history h2 { padding: 11px 0; }
+  .chat h2 { padding: 11px 15px; border-bottom: 1px solid #343434; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history-head .icon-button { width: 30px; height: 30px; font-size: 18px; }
+  .history-content { overflow: auto; scrollbar-color: #4c4c4c transparent; padding: 8px 8px 14px; }
+  .history-new { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 35px; padding: 7px 10px; border: 0; border-radius: 8px; background: transparent; color: #d1d1d1; text-align: left; }
+  .history-new:hover { background: #2e2e2e; }
+  .history-new[aria-current="true"] { background: #323a41; color: var(--accent); }
+  .history-group { margin-top: 9px; }
+  .history-group h3, .history-empty { margin: 0; padding: 5px 10px 3px; color: #a1a1a1; font-size: 12px; font-weight: 400; }
+  .history-resizer { position: absolute; inset: 0 -3px 0 auto; z-index: 1; width: 6px; cursor: col-resize; touch-action: none; }
+  .history-resizer:hover, .history-resizer.dragging, .history-resizer:focus-visible { background: #81b4d799; outline: none; }
   .history-list { margin: 0; padding: 0; list-style: none; }
-  .history-list li { display: flex; align-items: center; gap: 2px; min-width: 0; padding-right: 4px; border-radius: 8px; }
-  .history-list li:hover, .history-list li:focus-within { background: #303235; }
-  .history-list .picked { color: var(--accent); background: #323a41; }
-  .history-item { flex: 1; min-width: 0; padding: 8px 0 8px 10px; overflow: hidden; border: 0; background: transparent; text-align: left; white-space: nowrap; text-overflow: ellipsis; }
-  .history-more { flex: none; min-width: 28px; height: 27px; padding: 0 4px; border: 0; border-radius: 5px; background: transparent; color: #b7c2cb; font-size: 17px; line-height: 1; }
-  .history-more:hover, .history-more[aria-expanded="true"] { background: #46525c; color: #fff; }
+  .history-list li { position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; padding-right: 8px; border-radius: 8px; }
+  .history-list li:hover, .history-list li:focus-within { background: #2e2e2e; }
+  .history-list li.picked { color: var(--accent); background: #323a41; }
+  .history-item { flex: 1; min-width: 0; min-height: 36px; padding: 7px 0 7px 10px; overflow: hidden; border: 0; background: transparent; text-align: left; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; }
+  .history-action { flex: none; width: 20px; height: 23px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: #aeb5ba; font-size: 15px; line-height: 1; opacity: 0; }
+  .history-list li:hover .history-action, .history-list li:focus-within .history-action, .history-action[aria-expanded="true"] { opacity: 1; }
+  .history-action:hover, .history-action[aria-expanded="true"] { background: #42494f; color: var(--accent); }
+  .history-delete:hover { background: #492d2d; color: #ff9a92; }
+  .history-list li.editing { padding: 4px 6px; }
+  .history-list .editing > button { display: none; }
+  .history-list .history-rename { width: 100%; min-width: 0; min-height: 28px; padding: 3px 6px; border-color: var(--accent); border-radius: 5px; font-size: 13px; }
+  .history-list .history-rename:focus-visible { outline: 0; }
   .chat { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; }
   .welcome { align-self: center; justify-self: center; display: grid; justify-items: center; gap: 10px; padding: 10px 18px 36px; text-align: center; }
   .welcome img { width: 90px; height: auto; margin-bottom: 12px; }
   .welcome img.luna { width: 104px; }
   .welcome h1 { margin: 0; font-size: clamp(22px, 2.3vw, 29px); font-weight: 670; }
+  .chat-messages { display: flex; flex-direction: column; gap: 16px; overflow: auto; padding: 14px 24px 25px; }
+  .chat-message { align-self: flex-start; max-width: min(75%, 760px); margin: 0; padding: 10px 13px; border: 1px solid #3b3b3b; border-radius: 12px 12px 12px 4px; background: #252525; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .chat-message.user { align-self: flex-end; border-color: #4f89c1; border-radius: 12px 12px 4px 12px; background: #407cb2; }
   .composer { grid-row: 3; display: flex; align-items: center; gap: 13px; min-height: 48px; margin: 0 14px 12px; padding: 4px 6px 4px 14px; border: 1px solid #3a3a3a; border-radius: 26px; background: #2b2b2b; color: #9b9b9b; }
+  .composer input { flex: 1; min-width: 0; padding: 3px; border: 0; background: transparent; }
+  .composer input:focus-visible { outline: 0; }
+  .composer:focus-within { border-color: #596c7a; }
+  .composer .chat-send { flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: #172d3e; font-size: 22px; }
   .composer .mic { margin-left: auto; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); }
   .mic-shape { position: relative; width: 7px; height: 12px; border: 1.4px solid currentColor; border-radius: 6px; }
   .mic-shape::before { content: ""; position: absolute; inset: 3px -4px -5px; border: 1.4px solid currentColor; border-top: 0; border-radius: 0 0 8px 8px; }
@@ -146,15 +166,22 @@
   .toast { position: fixed; z-index: 3; bottom: 25px; left: 50%; transform: translateX(-50%); padding: 9px 17px; border: 1px solid #4d6578; border-radius: 8px; background: #303e4b; color: #d8edff; box-shadow: 0 6px 20px #0006; text-align: center; }
   .exit { width: 360px; }
   .exit p { margin: 16px 22px; color: var(--muted); }
+  .delete-chat { width: 390px; }
+  .delete-chat p { margin: 16px 22px; overflow-wrap: anywhere; }
+  .delete-chat .danger { margin-right: 0; }
   .restart { position: fixed; inset: 0; display: grid; place-items: center; }
   @media (max-width: 700px) {
     .workspace, .workspace.history-closed { grid-template-columns: 52px minmax(0, 1fr); }
-    .history { position: absolute; z-index: 1; inset: 42px auto 0 52px; width: min(262px, calc(100vw - 52px)); box-shadow: 8px 0 20px #0006; }
+    .history { position: absolute; z-index: 1; inset: 42px auto 0 52px; width: min(var(--history-width), calc(100vw - 52px)); box-shadow: 8px 0 20px #0006; }
+    .history-resizer { display: none; }
     .pet { right: 15px; bottom: 66px; width: 103px; }
     .pet-open { width: 103px; height: 114px; }
     .pet-open img { width: 78px; }
     .pet-open::before { height: 83px; }
     .welcome { padding-bottom: 85px; }
+  }
+  @media (hover: none) {
+    .history-list .history-action { opacity: 1; }
   }
   @media (max-width: 510px) {
     .settings-body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
@@ -176,22 +203,31 @@
   <div class="workspace" id="workspace">
     <div class="rail">
       <button class="rail-icon" type="button" id="rail-new" aria-label="新对话" title="新对话">＋</button>
-      <button class="rail-icon current" type="button" id="rail-history" aria-label="对话列表" aria-controls="history" aria-expanded="true" title="对话列表">☰</button>
+      <button class="rail-icon current" type="button" id="rail-history" aria-label="展开或收起对话列表" aria-controls="history" aria-expanded="true" title="对话列表">☰</button>
       <button class="avatar" id="avatar" type="button" aria-label="头像设置菜单" aria-haspopup="menu" aria-expanded="false" aria-controls="avatar-menu" title="头像设置菜单">内<span class="gear" aria-hidden="true">⚙</span></button>
     </div>
     <aside class="history" id="history" aria-labelledby="history-title">
-      <h2 id="history-title">对话列表</h2>
+      <header class="history-head">
+        <h2 id="history-title">对话列表</h2>
+        <button class="icon-button" type="button" id="history-refresh" aria-label="刷新历史会话" title="刷新">↻</button>
+      </header>
       <div class="history-content">
         <button class="history-new" type="button" id="history-new"><span aria-hidden="true">＋</span>新对话</button>
         <section class="history-group" id="pinned-group" aria-labelledby="pinned-title" hidden>
           <h3 id="pinned-title">置顶</h3>
           <ul class="history-list" id="pinned-chats"></ul>
         </section>
-        <section class="history-group" id="recent-group" aria-labelledby="recent-title">
+        <section class="history-group" id="recent-group" aria-labelledby="recent-title" hidden>
           <h3 id="recent-title">最近</h3>
           <ul class="history-list" id="recent-chats"></ul>
         </section>
+        <section class="history-group" id="week-group" aria-labelledby="week-title" hidden>
+          <h3 id="week-title">过去 7 天</h3>
+          <ul class="history-list" id="week-chats"></ul>
+        </section>
+        <p class="history-empty" id="history-empty" hidden>暂无对话</p>
       </div>
+      <div class="history-resizer" id="history-resizer" role="separator" tabindex="0" aria-label="调整对话列表宽度" aria-controls="history" aria-orientation="vertical" aria-valuemin="180" aria-valuemax="480" aria-valuenow="240" title="拖拽调整宽度"></div>
     </aside>
     <main class="chat">
       <h2 id="chat-title">新对话</h2>
@@ -199,7 +235,13 @@
         <img id="welcome-image" alt="" width="90" height="117">
         <h1 id="welcome-title">有什么可以帮你？</h1>
       </div>
-      <div class="composer" aria-hidden="true"><span>＋</span><span>发送消息或使用语音输入…</span><span class="mic"><span class="mic-shape"></span></span></div>
+      <div class="chat-messages" id="chat-messages" aria-label="对话内容" hidden></div>
+      <form class="composer" id="composer">
+        <span aria-hidden="true">＋</span>
+        <input id="chat-input" aria-label="输入消息" placeholder="发送消息或使用语音输入…" autocomplete="off" maxlength="2000">
+        <span class="mic" id="chat-mic" aria-hidden="true"><span class="mic-shape"></span></span>
+        <button class="chat-send" id="chat-send" type="submit" aria-label="发送消息" title="发送" hidden>↑</button>
+      </form>
     </main>
   </div>
 </div>
@@ -212,7 +254,15 @@
 
 <div class="menu" id="chat-menu" role="menu" aria-label="对话菜单" hidden>
   <button type="button" role="menuitem" id="toggle-chat-pin">置顶</button>
+  <button type="button" role="menuitem" id="rename-chat-menu">重命名</button>
+  <button type="button" role="menuitem" id="delete-chat-menu">删除</button>
 </div>
+
+<dialog class="delete-chat" id="delete-chat" aria-labelledby="delete-chat-title" aria-describedby="delete-chat-message">
+  <header class="dialog-head"><h2 id="delete-chat-title">删除对话</h2></header>
+  <p id="delete-chat-message"></p>
+  <footer class="dialog-foot"><button class="button" type="button" data-close="delete-chat" autofocus>取消</button><button class="button danger" type="button" id="confirm-delete-chat">删除</button></footer>
+</dialog>
 
 <div class="menu" id="avatar-menu" role="menu" aria-label="头像菜单" hidden>
   <button type="button" role="menuitem" data-open="voice" data-developer-open="agent"><span>设置</span><span aria-hidden="true">›</span></button>
@@ -348,9 +398,23 @@
   };
   all('[data-agent-image]').forEach(img => { img.src = agentDetails[img.dataset.agentImage].image; });
 
+  const day = 86_400_000;
+  const sampleChats = [
+    ['memo', '查看备忘录', 0, '查看我的备忘录。', '演示备忘录：整理本周培训资料，准备周五的产品演示。'],
+    ['imaging', '影像资料整理', 0, '帮我列出影像资料整理的待办。', '演示待办：核对文件编号、按资料类型归档、标记缺失文件。'],
+    ['voice', '语音输入测试', 0, '试一下语音输入。', '这是一条语音输入的示例记录。'],
+    ['sna', '术语学习计划', 2, '帮我整理本周的术语学习计划。', '演示计划：列出待复习的术语，记录问题，再按主题整理。'],
+    ['scan', '口扫文件归档', 3, '我想整理口扫文件的命名规范。', '可以先统一文件类型、日期和演示编号的顺序。'],
+    ['meeting', '会议安排确认', 5, '确认一下演示会议的安排。', '演示会议安排在周五下午，议程是原型走查和反馈记录。'],
+  ].map(([id, title, age, question, answer]) => ({
+    id, title, agent: 'bai', createdAt: Date.now() - age * day,
+    messages: [{ role: 'user', text: question }, { role: 'assistant', text: answer }],
+  }));
   const defaults = {
     monitor: true, activeAgent: 'bai',
     pinnedChats: ['memo'],
+    chats: sampleChats,
+    historyWidth: 240,
     agents: {
       bai: {
         wake: ['大白你好', '你好大白'],
@@ -369,10 +433,12 @@
   let saved = structuredClone(defaults);
   try {
     const stored = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
-    const { agents, wake, hot, voice, activeAgent, monitor, pinnedChats } = stored;
+    const { agents, wake, hot, voice, activeAgent, monitor, pinnedChats, chats, historyWidth } = stored;
     saved.activeAgent = Object.hasOwn(agentDetails, activeAgent) ? activeAgent : defaults.activeAgent;
     saved.monitor = monitor ?? defaults.monitor;
-    saved.pinnedChats = pinnedChats ?? saved.pinnedChats;
+    if (Array.isArray(pinnedChats)) saved.pinnedChats = pinnedChats;
+    if (Array.isArray(chats)) saved.chats = chats;
+    if (Number.isFinite(historyWidth)) saved.historyWidth = historyWidth;
     saved.agents.bai = {
       wake: agents?.bai?.wake ?? wake ?? saved.agents.bai.wake,
       hot: agents?.bai?.hot ?? hot ?? saved.agents.bai.hot,
@@ -381,16 +447,11 @@
     Object.assign(saved.agents.luna, agents?.luna);
   } catch { /* The prototype also works with session-only settings. */ }
 
-  const sampleChats = new Map([
-    ['memo', '查看备忘录'],
-    ['imaging', '影像数据分析请求'],
-    ['voice', '语音输入开启'],
-    ['sna', 'SNA 角解释'],
-    ['scan', '口扫图像处理咨询'],
-    ['meeting', '会议安排确认'],
-  ]);
   const chatRows = new Map();
   const compactHistory = matchMedia('(max-width: 700px)');
+  let currentChat = null;
+  let pendingDelete = null;
+  let resizeStart;
 
   let draft;
   let draftAgents;
@@ -443,55 +504,178 @@
     $('rail-history').setAttribute('aria-expanded', String(visible));
   }
 
-  function selectChat(id) {
+  function setHistoryWidth(width) {
+    saved.historyWidth = Math.round(Math.max(180, Math.min(480, width)));
+    $('workspace').style.setProperty('--history-width', `${saved.historyWidth}px`);
+    $('history-resizer').setAttribute('aria-valuenow', String(saved.historyWidth));
+  }
+
+  function currentMessages() {
+    const conversation = saved.chats.find(chat => chat.id === currentChat);
+    $('chat-title').textContent = conversation?.title ?? '新对话';
+    $('welcome').hidden = Boolean(conversation);
+    const messages = $('chat-messages');
+    messages.hidden = !conversation;
+    messages.replaceChildren(...(conversation?.messages ?? []).map(message => {
+      const bubble = document.createElement('p');
+      bubble.className = message.role === 'user' ? 'chat-message user' : 'chat-message';
+      bubble.textContent = message.text;
+      return bubble;
+    }));
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function markCurrentChat() {
     for (const [chatId, row] of chatRows) {
-      row.classList.toggle('picked', chatId === id);
-      if (chatId === id) row.firstElementChild.setAttribute('aria-current', 'true');
+      row.classList.toggle('picked', chatId === currentChat);
+      if (chatId === currentChat) row.firstElementChild.setAttribute('aria-current', 'true');
       else row.firstElementChild.removeAttribute('aria-current');
     }
-    $('chat-title').textContent = sampleChats.get(id) ?? '新对话';
-    $('welcome').hidden = id !== null;
+    if (currentChat === null) $('history-new').setAttribute('aria-current', 'true');
+    else $('history-new').removeAttribute('aria-current');
+  }
+
+  function syncComposer() {
+    const hasText = Boolean($('chat-input').value.trim());
+    $('chat-send').hidden = !hasText;
+    $('chat-mic').hidden = hasText;
+  }
+
+  function selectChat(id) {
+    if (currentChat !== id) $('chat-input').value = '';
+    currentChat = id;
+    markCurrentChat();
+    currentMessages();
+    syncComposer();
+  }
+
+  function startChat() {
+    selectChat(null);
+    if (compactHistory.matches) setHistoryVisible(false);
+    $('chat-input').focus();
   }
 
   function renderHistory() {
-    for (const id of saved.pinnedChats) $('pinned-chats').append(chatRows.get(id));
-    for (const [id, row] of chatRows) {
-      if (!saved.pinnedChats.includes(id)) $('recent-chats').append(row);
+    const conversations = saved.chats.filter(chat => chat.agent === saved.activeAgent);
+    const history = new Map(conversations.map(chat => [chat.id, chat]));
+    const pinned = saved.pinnedChats.map(id => history.get(id)).filter(Boolean);
+    const unpinned = conversations.filter(chat => !saved.pinnedChats.includes(chat.id));
+    const cutoff = Date.now() - day;
+    const groups = {
+      pinned,
+      recent: unpinned.filter(chat => chat.createdAt > cutoff),
+      week: unpinned.filter(chat => chat.createdAt <= cutoff),
+    };
+    chatRows.clear();
+    for (const [label, chats] of Object.entries(groups)) {
+      $(`${label}-chats`).replaceChildren(...chats.map(createChatRow));
+      $(`${label}-group`).hidden = !chats.length;
     }
-    const hasSampleChats = saved.activeAgent === 'bai';
-    $('pinned-group').hidden = !hasSampleChats || !$('pinned-chats').childElementCount;
-    $('recent-group').hidden = !hasSampleChats || !$('recent-chats').childElementCount;
+    $('history-empty').hidden = Boolean(conversations.length);
+    markCurrentChat();
   }
 
-  function createChatRows() {
-    for (const [id, title] of sampleChats) {
-      const row = document.createElement('li');
-      const item = document.createElement('button');
-      item.type = 'button';
-      item.className = 'history-item';
-      item.textContent = item.title = title;
-      item.addEventListener('click', () => selectChat(id));
-
-      const more = document.createElement('button');
-      more.type = 'button';
-      more.className = 'history-more';
-      more.textContent = '⋯';
-      more.title = '更多操作';
-      more.setAttribute('aria-label', `${title}的更多操作`);
-      more.setAttribute('aria-haspopup', 'menu');
-      more.setAttribute('aria-expanded', 'false');
-      more.setAttribute('aria-controls', 'chat-menu');
-      more.addEventListener('click', () => openChatMenu(id, more));
-      row.addEventListener('contextmenu', event => {
-        event.preventDefault();
-        openChatMenu(id, more, { x: event.clientX, y: event.clientY });
-      });
-      row.append(item, more);
-      chatRows.set(id, row);
+  function syncChatRow(row, title) {
+    row.firstElementChild.textContent = row.firstElementChild.title = title;
+    for (const action of row.querySelectorAll('.history-action')) {
+      action.setAttribute('aria-label', `${action.title}：${title}`);
     }
-    const pins = Array.isArray(saved.pinnedChats) ? saved.pinnedChats : defaults.pinnedChats;
-    saved.pinnedChats = [...new Set(pins)].filter(id => chatRows.has(id));
+  }
+
+  function createChatRow(conversation) {
+    const { id, title } = conversation;
+    const row = document.createElement('li');
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'history-item';
+    item.addEventListener('click', () => {
+      selectChat(id);
+      if (compactHistory.matches) {
+        setHistoryVisible(false);
+        $('rail-history').focus();
+      }
+    });
+    row.append(item);
+
+    for (const [name, symbol, label, action] of [
+      ['more', '⋯', '更多操作', trigger => openChatMenu(id, trigger)],
+      ['edit', '✎', '重命名对话', () => startChatRename(id)],
+      ['delete', '×', '删除对话', trigger => askDeleteChat(id, trigger)],
+    ]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `history-action history-${name}`;
+      button.textContent = symbol;
+      button.title = label;
+      button.addEventListener('click', () => action(button));
+      row.append(button);
+    }
+    const more = row.querySelector('.history-more');
+    more.setAttribute('aria-haspopup', 'menu');
+    more.setAttribute('aria-expanded', 'false');
+    more.setAttribute('aria-controls', 'chat-menu');
+    row.addEventListener('contextmenu', event => {
+      if (row.classList.contains('editing')) return;
+      event.preventDefault();
+      openChatMenu(id, more, { x: event.clientX, y: event.clientY });
+    });
+    syncChatRow(row, title);
+    chatRows.set(id, row);
+    return row;
+  }
+
+  function startChatRename(id) {
+    const chat = saved.chats.find(item => item.id === id);
+    const row = chatRows.get(id);
+    if (!chat || !row || row.classList.contains('editing')) return;
+    const input = document.createElement('input');
+    input.className = 'history-rename';
+    input.value = chat.title;
+    input.maxLength = 60;
+    input.setAttribute('aria-label', '对话名称');
+    function finish(cancel = false, restoreFocus = false) {
+      if (!row.classList.contains('editing')) return;
+      row.classList.remove('editing');
+      const title = input.value.trim();
+      input.remove();
+      if (!cancel && title && title !== chat.title) {
+        chat.title = title;
+        syncChatRow(row, title);
+        if (currentChat === id) $('chat-title').textContent = title;
+        persist();
+      }
+      if (restoreFocus) row.querySelector('.history-edit').focus();
+    }
+    input.addEventListener('blur', () => finish());
+    input.addEventListener('keydown', event => {
+      if (event.isComposing || !['Enter', 'Escape'].includes(event.key)) return;
+      event.preventDefault();
+      finish(event.key === 'Escape', true);
+    });
+    row.classList.add('editing');
+    row.append(input);
+    input.focus();
+    input.select();
+  }
+
+  function askDeleteChat(id, trigger) {
+    const chat = saved.chats.find(item => item.id === id);
+    if (!chat) return;
+    pendingDelete = { id, trigger };
+    $('delete-chat-message').textContent = `确定删除「${chat.title}」吗？`;
+    $('delete-chat').showModal();
+  }
+
+  function refreshHistory() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
+      if (Array.isArray(stored.chats)) saved.chats = stored.chats;
+      if (Array.isArray(stored.pinnedChats)) saved.pinnedChats = stored.pinnedChats;
+    } catch { /* Use the current history if storage is unavailable. */ }
+    if (!saved.chats.some(chat => chat.id === currentChat)) currentChat = null;
     renderHistory();
+    currentMessages();
+    showToast('对话列表已刷新');
   }
 
   function openChatMenu(id, trigger, point) {
@@ -715,17 +899,85 @@
 
   $('rail-history').addEventListener('click', () => setHistoryVisible($('history').hidden));
   compactHistory.addEventListener('change', event => setHistoryVisible(!event.matches));
-  $('rail-new').addEventListener('click', () => selectChat(null));
-  $('history-new').addEventListener('click', () => selectChat(null));
+  $('rail-new').addEventListener('click', startChat);
+  $('history-new').addEventListener('click', startChat);
+  $('history-refresh').addEventListener('click', refreshHistory);
+  $('history-resizer').addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    resizeStart = { x: event.clientX, width: saved.historyWidth };
+    event.currentTarget.classList.add('dragging');
+  });
+  window.addEventListener('pointermove', event => {
+    if (resizeStart) setHistoryWidth(resizeStart.width + event.clientX - resizeStart.x);
+  });
+  function finishHistoryResize() {
+    if (!resizeStart) return;
+    resizeStart = null;
+    $('history-resizer').classList.remove('dragging');
+    persist();
+  }
+  window.addEventListener('pointerup', finishHistoryResize);
+  window.addEventListener('pointercancel', finishHistoryResize);
+  window.addEventListener('blur', finishHistoryResize);
+  $('history-resizer').addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    setHistoryWidth(saved.historyWidth + (event.key === 'ArrowRight' ? 10 : -10));
+    persist();
+  });
+  $('chat-input').addEventListener('input', syncComposer);
+  $('composer').addEventListener('submit', event => {
+    event.preventDefault();
+    const text = $('chat-input').value.trim();
+    if (!text) return;
+    let chat = saved.chats.find(item => item.id === currentChat);
+    if (!chat) {
+      chat = {
+        id: `chat-${crypto.randomUUID()}`,
+        title: Array.from(text).slice(0, 60).join(''),
+        agent: saved.activeAgent,
+        createdAt: Date.now(),
+        messages: [],
+      };
+      saved.chats.unshift(chat);
+    }
+    chat.messages.push({ role: 'user', text });
+    $('chat-input').value = '';
+    selectChat(chat.id);
+    renderHistory();
+    persist();
+    $('chat-input').focus();
+  });
   $('toggle-chat-pin').addEventListener('click', () => {
     const index = saved.pinnedChats.indexOf(menuChat);
     if (index === -1) saved.pinnedChats.unshift(menuChat);
     else saved.pinnedChats.splice(index, 1);
-    const trigger = menuTrigger;
     closeMenu();
     renderHistory();
     persist();
-    trigger.focus({ preventScroll: true });
+    chatRows.get(menuChat)?.querySelector('.history-more').focus({ preventScroll: true });
+  });
+  $('rename-chat-menu').addEventListener('click', () => { closeMenu(); startChatRename(menuChat); });
+  $('delete-chat-menu').addEventListener('click', () => {
+    const trigger = menuTrigger;
+    closeMenu();
+    askDeleteChat(menuChat, trigger);
+  });
+  $('delete-chat').addEventListener('close', () => {
+    const trigger = pendingDelete?.trigger;
+    (trigger?.isConnected ? trigger : $('history-new')).focus({ preventScroll: true });
+    pendingDelete = null;
+  });
+  $('confirm-delete-chat').addEventListener('click', () => {
+    if (!pendingDelete) return;
+    const { id } = pendingDelete;
+    saved.chats = saved.chats.filter(chat => chat.id !== id);
+    saved.pinnedChats = saved.pinnedChats.filter(pinnedId => pinnedId !== id);
+    if (currentChat === id) selectChat(null);
+    renderHistory();
+    persist();
+    $('delete-chat').close();
   });
   $('avatar').addEventListener('click', () => openMenu($('avatar-menu'), $('avatar')));
   $('pet-open').addEventListener('click', () => openMenu($('pet-menu'), $('pet-open')));
@@ -864,7 +1116,8 @@
   syncPreferences();
   syncActiveAgent();
   setAgentImage('pet-preview', saved.activeAgent);
-  createChatRows();
+  setHistoryWidth(saved.historyWidth);
+  renderHistory();
   setHistoryVisible(!compactHistory.matches);
 </script>
 </body>
